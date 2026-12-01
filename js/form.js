@@ -86,7 +86,8 @@ function onDocumentKeydown(evt) {
   }
 }
 
-function onCancelButtonClick() {
+function onCancelButtonClick(evt) {
+  evt.preventDefault();
   hideModal();
 }
 

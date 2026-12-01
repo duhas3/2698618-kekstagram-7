@@ -2,11 +2,9 @@ const DECIMAL_PLACES = 1;
 
 const effectToConfig = {
   none: {
-    style: 'none',
     min: 0,
     max: 100,
     step: 1,
-    unit: '',
   },
   chrome: {
     style: 'grayscale',
@@ -86,12 +84,7 @@ const updateSlider = () => {
 };
 
 const onEffectsListChange = (evt) => {
-  const effect = effectToConfig[evt.target.value];
-  if (!effect) {
-    return;
-  }
-
-  currentEffect = effect;
+  currentEffect = effectToConfig[evt.target.value];
   updateSlider();
 };
 
@@ -111,7 +104,7 @@ const initEffects = () => {
     connect: 'lower',
     format: {
       to(value) {
-        return String(Number(value.toFixed(DECIMAL_PLACES)));
+        return Number(value.toFixed(DECIMAL_PLACES));
       },
       from(value) {
         return parseFloat(value);
