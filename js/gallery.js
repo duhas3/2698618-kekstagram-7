@@ -13,9 +13,9 @@ const onContainerClick = (evt) => {
 
   evt.preventDefault();
   const pictureId = Number(thumbnailElement.dataset.pictureId);
-  const pictureData = currentPictures.find(({ id }) => id === pictureId);
+  const picture = currentPictures.find(({ id }) => id === pictureId);
 
-  showBigPicture(pictureData);
+  showBigPicture(picture);
 };
 
 containerElement.addEventListener('click', onContainerClick);

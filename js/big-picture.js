@@ -1,24 +1,25 @@
-import { isEscapeKey } from './util.js';
+import { isEscapeKey, toggleModal } from './util.js';
 
 const COMMENTS_PER_PORTION = 5;
+const COMMENT_TEMPLATE = '<img class="social__picture" src="" alt="" width="35" height="35"><p class="social__text"></p>';
 
 const bigPictureElement = document.querySelector('.big-picture');
-const bodyElement = document.querySelector('body');
 const closePictureButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
 const bigPictureImgElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
 const commentListElement = bigPictureElement.querySelector('.social__comments');
-const commentCountElement = bigPictureElement.querySelector('.social__comment-count');
+const shownCommentsCountElement = bigPictureElement.querySelector('.social__comment-shown-count');
+const totalCommentsCountElement = bigPictureElement.querySelector('.comments-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 
-let commentsShown = 0;
+let shownCommentsCount = 0;
 let comments = [];
 
 const createComment = ({ avatar, name, message }) => {
   const commentElement = document.createElement('li');
   commentElement.classList.add('social__comment');
-  commentElement.innerHTML = '<img class="social__picture" src="" alt="" width="35" height="35"><p class="social__text"></p>';
+  commentElement.innerHTML = COMMENT_TEMPLATE;
 
   const commentImgElement = commentElement.querySelector('.social__picture');
   commentImgElement.src = avatar;
@@ -29,23 +30,18 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const renderComments = () => {
-  const nextComments = comments.slice(commentsShown, commentsShown + COMMENTS_PER_PORTION);
-  commentsShown += nextComments.length;
+  const nextComments = comments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PER_PORTION);
+  shownCommentsCount += nextComments.length;
 
   const fragment = document.createDocumentFragment();
-  nextComments.forEach((item) => {
-    const commentElement = createComment(item);
+  nextComments.forEach((comment) => {
+    const commentElement = createComment(comment);
     fragment.append(commentElement);
   });
 
   commentListElement.append(fragment);
-  commentCountElement.innerHTML = `${commentsShown} из <span class="comments-count">${comments.length}</span> комментариев`;
-
-  if (commentsShown >= comments.length) {
-    commentsLoaderElement.classList.add('hidden');
-  } else {
-    commentsLoaderElement.classList.remove('hidden');
-  }
+  shownCommentsCountElement.textContent = shownCommentsCount;
+  commentsLoaderElement.classList.toggle('hidden', shownCommentsCount >= comments.length);
 };
 
 const onCommentsLoaderClick = () => {
@@ -60,13 +56,10 @@ const renderPictureDetails = ({ url, likes, description }) => {
 };
 
 const closeBigPicture = () => {
-  bigPictureElement.classList.add('hidden');
-  bodyElement.classList.remove('modal-open');
+  toggleModal(bigPictureElement, false);
   document.removeEventListener('keydown', onDocumentKeydown);
   closePictureButtonElement.removeEventListener('click', onClosePictureButtonClick);
   commentsLoaderElement.removeEventListener('click', onCommentsLoaderClick);
-  commentsShown = 0;
-  comments = [];
 };
 
 function onDocumentKeydown(evt) {
@@ -80,17 +73,17 @@ function onClosePictureButtonClick() {
   closeBigPicture();
 }
 
-const showBigPicture = (data) => {
-  bigPictureElement.classList.remove('hidden');
-  bodyElement.classList.add('modal-open');
+const showBigPicture = (picture) => {
+  toggleModal(bigPictureElement, true);
 
   document.addEventListener('keydown', onDocumentKeydown);
   closePictureButtonElement.addEventListener('click', onClosePictureButtonClick);
   commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
-  renderPictureDetails(data);
-  comments = data.comments;
-  commentsShown = 0;
+  renderPictureDetails(picture);
+  comments = picture.comments;
+  shownCommentsCount = 0;
+  totalCommentsCountElement.textContent = comments.length;
   commentListElement.innerHTML = '';
   renderComments();
 };

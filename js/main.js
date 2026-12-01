@@ -1,9 +1,9 @@
-import { generatePhotos } from './data.js';
+import { generatePictures } from './data.js';
 import { renderGallery } from './gallery.js';
 import { initUploadForm } from './form.js';
 
-const PHOTO_COUNT = 25;
-const photos = generatePhotos(PHOTO_COUNT);
+const PICTURE_COUNT = 25;
+const pictures = generatePictures(PICTURE_COUNT);
 
-renderGallery(photos);
+renderGallery(pictures);
 initUploadForm();
