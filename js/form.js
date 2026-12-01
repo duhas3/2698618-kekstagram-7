@@ -1,4 +1,6 @@
 import { isEscapeKey, toggleModal } from './util.js';
+import { initScale, destroyScale } from './scale.js';
+import { initEffects, destroyEffects } from './effect.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -60,6 +62,8 @@ const onFormSubmit = (evt) => {
 const hideModal = () => {
   formElement.reset();
   pristine.reset();
+  destroyScale();
+  destroyEffects();
   toggleModal(overlayElement, false);
   document.removeEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.removeEventListener('click', onCancelButtonClick);
@@ -68,6 +72,8 @@ const hideModal = () => {
 
 const showModal = () => {
   toggleModal(overlayElement, true);
+  initScale();
+  initEffects();
   document.addEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);
   formElement.addEventListener('submit', onFormSubmit);
