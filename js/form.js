@@ -1,8 +1,10 @@
-import { isEscapeKey } from './util.js';
+import { isEscapeKey, toggleModal } from './util.js';
+import { initScale, destroyScale } from './scale.js';
+import { initEffects, destroyEffects } from './effect.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
-const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
 
 const ErrorText = {
   INVALID_COUNT: `Максимум ${MAX_HASHTAG_COUNT} хэш-тегов`,
@@ -17,7 +19,6 @@ const ValidatorPriority = {
   UNIQUE: 1,
 };
 
-const bodyElement = document.querySelector('body');
 const formElement = document.querySelector('.img-upload__form');
 const overlayElement = formElement.querySelector('.img-upload__overlay');
 const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
@@ -37,7 +38,7 @@ const normalizeTags = (tagString) => tagString
   .split(' ')
   .filter(Boolean);
 
-const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_SYMBOLS.test(tag));
+const hasValidTags = (value) => normalizeTags(value).every((tag) => HASHTAG_PATTERN.test(tag));
 
 const hasValidCount = (value) => normalizeTags(value).length <= MAX_HASHTAG_COUNT;
 
@@ -61,16 +62,18 @@ const onFormSubmit = (evt) => {
 const hideModal = () => {
   formElement.reset();
   pristine.reset();
-  overlayElement.classList.add('hidden');
-  bodyElement.classList.remove('modal-open');
+  destroyScale();
+  destroyEffects();
+  toggleModal(overlayElement, false);
   document.removeEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.removeEventListener('click', onCancelButtonClick);
   formElement.removeEventListener('submit', onFormSubmit);
 };
 
 const showModal = () => {
-  overlayElement.classList.remove('hidden');
-  bodyElement.classList.add('modal-open');
+  toggleModal(overlayElement, true);
+  initScale();
+  initEffects();
   document.addEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);
   formElement.addEventListener('submit', onFormSubmit);
@@ -83,7 +86,8 @@ function onDocumentKeydown(evt) {
   }
 }
 
-function onCancelButtonClick() {
+function onCancelButtonClick(evt) {
+  evt.preventDefault();
   hideModal();
 }
 
