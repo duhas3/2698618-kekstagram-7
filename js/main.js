@@ -1,9 +1,23 @@
-import { generatePictures } from './data.js';
+import { getData, sendData } from './api.js';
 import { renderGallery } from './gallery.js';
-import { initUploadForm } from './form.js';
+import { initUploadForm, hideModal } from './form.js';
+import { showAlert, showSuccessMessage, showErrorMessage } from './message.js';
 
-const PICTURE_COUNT = 25;
-const pictures = generatePictures(PICTURE_COUNT);
+const onFormSubmit = (data) => sendData(data)
+  .then(() => {
+    hideModal();
+    showSuccessMessage();
+  })
+  .catch(() => {
+    showErrorMessage();
+  });
 
-renderGallery(pictures);
-initUploadForm();
+initUploadForm(onFormSubmit);
+
+getData()
+  .then((pictures) => {
+    renderGallery(pictures);
+  })
+  .catch((err) => {
+    showAlert(err.message);
+  });
