@@ -15,42 +15,42 @@ const toggleBackgroundInert = (isInert) => {
 const showMessage = (templateElement, buttonSelector, onClose = null) => {
   const messageElement = templateElement.cloneNode(true);
   const closeButtonElement = messageElement.querySelector(buttonSelector);
+  const controller = new AbortController();
+  const listenerOptions = { signal: controller.signal };
 
   const closeMessage = () => {
+    controller.abort();
     messageElement.remove();
     toggleBackgroundInert(false);
-    document.removeEventListener('keydown', onDocumentKeydown);
-    messageElement.removeEventListener('click', onMessageClick);
-    closeButtonElement.removeEventListener('click', onCloseButtonClick);
 
     if (onClose) {
       onClose();
     }
   };
 
-  function onDocumentKeydown(evt) {
+  const onDocumentKeydown = (evt) => {
     if (isEscapeKey(evt)) {
       evt.preventDefault();
       closeMessage();
     }
-  }
+  };
 
-  function onMessageClick(evt) {
+  const onMessageClick = (evt) => {
     if (evt.target === messageElement) {
       closeMessage();
     }
-  }
+  };
 
-  function onCloseButtonClick() {
+  const onCloseButtonClick = () => {
     closeMessage();
-  }
+  };
 
   toggleBackgroundInert(true);
   document.body.append(messageElement);
   closeButtonElement.focus();
-  document.addEventListener('keydown', onDocumentKeydown);
-  messageElement.addEventListener('click', onMessageClick);
-  closeButtonElement.addEventListener('click', onCloseButtonClick);
+  document.addEventListener('keydown', onDocumentKeydown, listenerOptions);
+  messageElement.addEventListener('click', onMessageClick, listenerOptions);
+  closeButtonElement.addEventListener('click', onCloseButtonClick, listenerOptions);
 };
 
 const showSuccessMessage = () => {
