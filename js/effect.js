@@ -1,13 +1,15 @@
 const DECIMAL_PLACES = 1;
 
+const DEFAULT_EFFECT = {
+  style: 'none',
+  min: 0,
+  max: 100,
+  step: 1,
+  unit: '',
+};
+
 const effectToConfig = {
-  none: {
-    style: 'none',
-    min: 0,
-    max: 100,
-    step: 1,
-    unit: '',
-  },
+  none: DEFAULT_EFFECT,
   chrome: {
     style: 'grayscale',
     min: 0,
@@ -44,8 +46,6 @@ const effectToConfig = {
     unit: '',
   },
 };
-
-const DEFAULT_EFFECT = effectToConfig.none;
 
 const sliderFormat = {
   to(value) {

@@ -49,26 +49,35 @@ const getHashtagError = (value) => {
     return '';
   }
 
-  const tags = trimmedValue.toLowerCase().split(/ +/);
-  if (tags.length > MAX_HASHTAG_COUNT) {
-    return ErrorText.INVALID_COUNT;
-  }
-
+  const tags = trimmedValue.toLowerCase().split(' ');
   const uniqueTags = new Set();
+  let tagCount = 0;
+  let firstError = '';
 
   for (const tag of tags) {
+    if (!tag) {
+      continue;
+    }
+
+    tagCount += 1;
+    if (tagCount > MAX_HASHTAG_COUNT) {
+      return ErrorText.INVALID_COUNT;
+    }
+
+    if (firstError) {
+      continue;
+    }
+
     if (tag.length > MAX_HASHTAG_LENGTH || !HASHTAG_PATTERN.test(tag)) {
-      return ErrorText.INVALID_PATTERN;
+      firstError = ErrorText.INVALID_PATTERN;
+    } else if (uniqueTags.has(tag)) {
+      firstError = ErrorText.NOT_UNIQUE;
+    } else {
+      uniqueTags.add(tag);
     }
-
-    if (uniqueTags.has(tag)) {
-      return ErrorText.NOT_UNIQUE;
-    }
-
-    uniqueTags.add(tag);
   }
 
-  return '';
+  return firstError;
 };
 
 const validateHashtags = (value) => {
