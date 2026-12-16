@@ -27,10 +27,12 @@ const uploadStartElement = formElement.querySelector('.img-upload__start');
 const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
 const fileFieldElement = formElement.querySelector('.img-upload__input');
 const previewImageElement = formElement.querySelector('.img-upload__preview img');
+const effectPreviewElements = formElement.querySelectorAll('.effects__preview');
 const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
 const submitButtonElement = formElement.querySelector('.img-upload__submit');
 
+const defaultPreviewSrc = previewImageElement.src;
 const scale = createScale(previewImageElement);
 const effects = createEffects(previewImageElement);
 
@@ -93,6 +95,20 @@ const isTextFieldFocused = () =>
   document.activeElement === hashtagFieldElement ||
   document.activeElement === commentFieldElement;
 
+const setEffectPreviews = (imageSrc = '') => {
+  const backgroundImage = imageSrc ? `url("${imageSrc}")` : '';
+
+  effectPreviewElements.forEach((effectPreviewElement) => {
+    effectPreviewElement.style.backgroundImage = backgroundImage;
+  });
+};
+
+const resetPreview = () => {
+  const imageSrc = previewImageElement.src;
+  previewImageElement.src = defaultPreviewSrc;
+  URL.revokeObjectURL(imageSrc);
+};
+
 const toggleSubmitButton = (isDisabled) => {
   submitButtonElement.disabled = isDisabled;
   submitButtonElement.textContent = isDisabled
@@ -121,6 +137,8 @@ const hideModal = () => {
   pristine.reset();
   scale.destroy();
   effects.destroy();
+  setEffectPreviews();
+  resetPreview();
   uploadStartElement.inert = false;
   toggleModal(overlayElement, false);
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -166,7 +184,7 @@ const showModal = () => {
     return;
   }
 
-  uploadStartElement.inert = true;
+  setEffectPreviews(previewImageElement.src);
   toggleModal(overlayElement, true);
   scale.init();
   effects.init();
@@ -191,7 +209,19 @@ function onCancelButtonClick(evt) {
 }
 
 const onFileInputChange = () => {
-  showModal();
+  const [file] = fileFieldElement.files;
+  if (!file) {
+    return;
+  }
+
+  uploadStartElement.inert = true;
+  previewImageElement.src = URL.createObjectURL(file);
+
+  previewImageElement.decode().then(showModal, () => {
+    resetPreview();
+    fileFieldElement.value = '';
+    uploadStartElement.inert = false;
+  });
 };
 
 pristine.addValidator(
